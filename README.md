@@ -1,79 +1,44 @@
-# 🚀 Kurumsal Flutter Frontend Template
+# Flutter şablonu
 
-Bu şablon, kurumsal seviyede yüksek performanslı, sürdürülebilir, modüler ve güvenli mobil/web uygulamaları geliştirmek üzere **Clean Architecture** prensiplerine tam uygun olarak tasarlanmıştır. `.NET Backend Template` mimarimiz ile %100 entegredir.
+iOS, Android ve web. [Backend şablonuna](https://github.com/YunusEmreUgr/backend_template) bağlanır.
 
----
+## Çalıştırma
 
-## 🏗️ Mimari Yapı (Clean Architecture)
+Önce backend'i başlatın, sonra:
 
-Proje 4 ana katmandan ve modüler klasör yapısından oluşmaktadır:
-
-```
-lib/
-├── core/                # Çekirdek altyapı, network, storage, tema ve atomic widget'lar
-│   ├── constants/       # API URL ve endpoint sabitleri
-│   ├── errors/          # Custom Exception ve Failure sarmallayıcıları
-│   ├── init/            # AppInitializer ve ServiceLocator (GetIt)
-│   ├── network/         # DioClient & 401 Silent Token Refresh Queue Interceptor
-│   ├── storage/         # Secure Storage (JWT tokens) ve SharedPreferences
-│   ├── theme/           # Design Tokens (Colors, Typography) & Dynamic Theme Provider
-│   ├── widgets/         # Atomic UI Bileşenleri (CustomButton, CustomTextField, Card vb.)
-│   └── layer.md         # Core katmanı detaylı mimari dokümanı
-│
-├── data/                # Dış dünya veri erişim katmanı (Data Layer)
-│   ├── datasources/     # Remote HTTP ve Local Storage kaynakları
-│   ├── models/          # JSON Serialization / Deserialization DTO nesneleri
-│   ├── repositories/    # IAuthRepository somut implementasyonları
-│   └── layer.md         # Data katmanı detaylı mimari dokümanı
-│
-├── domain/              # Saf İş Kuralları Katmanı (Domain Layer)
-│   ├── entities/        # Saf Domain modelleri (UserEntity, TokenEntity)
-│   ├── repositories/    # Soyut veritabanı / API arayüzleri
-│   ├── usecases/        # İş kurallarını yürüten tek sorumluluk sınıfları
-│   └── layer.md         # Domain katmanı detaylı mimari dokümanı
-│
-└── presentation/        # Kullanıcı Arayüzü ve State Katmanı (Presentation Layer)
-    ├── features/        # Ekranlar (Splash, Login, Register, Dashboard, Settings, Profile)
-    ├── navigation/      # Rotalar (AppRouter) ve Route Guard'lar
-    ├── providers/       # State Management (AuthProvider)
-    └── layer.md         # Presentation katmanı detaylı mimari dokümanı
-```
-
----
-
-## ⚡ Öne Çıkan Kurumsal Özellikler
-
-1. **401 Silent Token Refresh & Concurrency Queue (Interceptor):**
-   - Access token süresi dolduğunda gelen ilk 401 yanıtında otomatik olarak `refresh token` isteği tetiklenir.
-   - Refresh işlemi devam ederken gelen diğer 401 istekleri dondurularak kuyruğa (`_requestQueue`) alınır.
-   - Yeni token alındığında tüm kuyruktaki istekler otomatik olarak yeni token ile tekrarlanır (Retry).
-2. **Backend Structured Error Response Entegrasyonu:**
-   - Backend'den dönen `{ success: false, error: { code, message, details } }` yapıları istemci tarafında `ApiException` olarak ele alınır ve UI katmanına `Failure` nesneleri olarak iletilir.
-3. **Dinamik Design Tokens & Tema Sistemi:**
-   - Dark/Light mod arasında dinamik geçiş `ThemeProvider` üzerinden sağlanır ve tercihler `CacheStorage` üzerinde saklanır.
-4. **Dependency Injection (GetIt):**
-   - Tüm UseCase, Repository, DataSource ve Network client'ları `ServiceLocator` ile yönetilir.
-
----
-
-## 🛠️ Kurulum ve Çalıştırma
-
-### Bağımlılıkları Yükleme
-```bash
+```powershell
 flutter pub get
-```
-
-### Static Analysis Kontrolü
-```bash
-flutter analyze
-```
-
-### Birim Testleri Çalıştırma
-```bash
-flutter test
-```
-
-### Uygulamayı Başlatma
-```bash
 flutter run
 ```
+
+Tarayıcıda çalıştırırken backend'in izin verdiği kapıyı kullanın: `flutter run -d chrome --web-port 8080`. Gerçek telefonda `--dart-define=API_URL=http://BILGISAYAR_IP:5212` ekleyin ve backend'i `--urls http://0.0.0.0:5212` ile başlatın.
+
+## Uyarlama
+
+- `lib/app_config.dart`: ad, renk, köşe yuvarlaklığı, tanıtım metinleri; giriş (`simple`, `hero`, `card`), ana sayfa (`dashboard`, `tiles`, `feed`) ve gezinme (`bottomBar`, `drawer`) düzenleri
+- `lib/modules.dart`: modüller. Bir kayıt eklemek liste (`list`, `grid`, `feed`), detay ve form ekranlarını hazır getirir
+- `lib/core/l10n.dart`: İngilizce metinler. Eksik çeviriyi test yakalar
+
+Hazır ekranlar: tanıtım, giriş, kayıt, kodla giriş, iki adımlı doğrulama, şifre sıfırlama, profil, oturumlar, bildirimler, premium, tema ve dil, hesap silme, bakım, zorunlu güncelleme.
+
+## Google ve Apple girişi
+
+İstemci kimlikleri backend ayarlarından gelir. Ayrıca:
+
+- **Google, Android:** Google Cloud'da paket adı ve SHA-1 ile Android istemcisi oluşturun.
+- **Google, iOS:** iOS istemcisinin ters çevrilmiş kimliğini `ios/Runner/Info.plist` içinde `CFBundleURLTypes` olarak ekleyin.
+- **Apple:** Xcode'da `Signing & Capabilities` altında `Sign in with Apple` ekleyin. Düğme yalnızca iOS ve macOS'ta görünür.
+
+Ayarı eksik sağlayıcı geliştirmede "ayar eksik" yazısıyla görünür, yayında gizlenir.
+
+## Yayın
+
+1. `com.template.frontend_template` paket adını Android ve iOS'ta kendi adınızla değiştirin.
+2. `android/key.properties` dosyasını oluşturun (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Bu dosya git'e girmez.
+3. Derleyin:
+
+```powershell
+flutter build appbundle --dart-define=API_URL=https://api.alanadiniz.com
+```
+
+Yayın sürümü yalnızca HTTPS adresle çalışır.
